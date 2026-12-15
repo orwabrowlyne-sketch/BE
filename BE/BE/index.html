@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#6b2fa0">
+<meta name="apple-mobile-web-app-title" content="B&amp;E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>B&amp;E</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script&family=Great+Vibes&family=Parisienne&family=Sacramento&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f2fc;color:#2c1542;font:16px/1.5 system-ui,sans-serif}
+header{background:#6b2fa0;color:#fff;padding:calc(1.2rem + env(safe-area-inset-top)) 1.2rem 1.2rem;text-align:center;border-radius:0 0 28px 28px}
+h1{margin:0;font-size:2rem}
+h2{font-size:1.15rem;margin:0 0 .5rem}
+main{max-width:460px;margin:auto;padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom))}
+section{background:#fff;border-radius:18px;padding:1.1rem;margin-bottom:1rem;box-shadow:0 4px 16px #6b2fa018}
+label{display:block;margin:.6rem 0;font-weight:600}
+input,select,textarea{display:block;width:100%;font:inherit;padding:.65rem;border:1px solid #bfa3da;border-radius:10px;background:#fff;color:inherit}
+input[type=checkbox]{display:inline;width:auto}
+button,.file{font:600 1rem system-ui,sans-serif;background:#6b2fa0;color:#fff;border:0;border-radius:30px;padding:.65rem 1.2rem;margin:.3rem .3rem 0 0;cursor:pointer;display:inline-block}
+.soft{background:#eadcf7;color:#4a1f72}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:.6rem}
+.cal button{position:relative;margin:0;padding:0;aspect-ratio:1;border-radius:50%;background:#f7f2fc;color:#2c1542}
+.cal .period{background:#6b2fa0;color:#fff}
+.cal .guess{border:2px dashed #9b59d0}
+.cal .today{outline:3px solid #e0a0ff}
+.row{display:flex;justify-content:space-between;align-items:center}
+.pics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pics img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:3px solid #d9b8f5;cursor:pointer}
+#love{font:1.7rem 'Dancing Script',cursive;min-height:3.2em;margin:.6rem 0}
+#who{width:auto;margin:auto;font-size:.85rem}
+.emo{display:flex;flex-wrap:wrap;gap:.3rem}
+.emo button{background:#f1e7fa;color:#2c1542;border-radius:18px;font-size:1.7rem;padding:.4rem .6rem;margin:0;transition:transform .15s}
+.emo button:active{transform:scale(1.35)}
+.emo button[aria-pressed=true]{background:#d9b8f5;outline:3px solid #6b2fa0}
+.emo small{display:block;font-size:.75rem}
+#gate input{margin:.5rem 0}
+[hidden]{display:none!important}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #c58bf2;outline-offset:2px}
+.cal .dot::after{content:'';position:absolute;bottom:16%;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#9b59d0}
+.cal .period.dot::after{background:#fff}
+@media (prefers-color-scheme:dark){
+:root{color-scheme:dark}
+body{background:#17101f;color:#efe4fa}
+section{background:#241a30;box-shadow:none}
+input,select,textarea{background:#1c1427;border-color:#5b3f78}
+.soft{background:#3a2753;color:#eadcf7}
+.cal button,.emo button{background:#2d2140;color:#efe4fa}
+.emo button[aria-pressed=true]{background:#5b3f78}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>💜 B&amp;E 💜</h1><div id="hello">Your private space</div>
+<p id="love"></p>
+<select id="who" aria-label="Whose phone is this?"><option value="her">This is her phone</option><option value="him">This is his phone</option></select><button id="install" class="soft" hidden>Download B&amp;E</button>
+</header>
+<main>
+
+<section id="gate" hidden>
+  <h2>Just for us two ❤️</h2>
+  <input id="mailIn" type="email" autocomplete="username" aria-label="Email" placeholder="Email">
+  <input id="codeIn" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password">
+  <button id="enter">Sign in</button>
+  <p id="gateErr" role="alert"></p>
+</section>
+
+<section id="lock" hidden>
+  <h2>Enter your PIN</h2>
+  <input id="pinIn" type="password" inputmode="numeric" aria-label="PIN">
+  <button id="unlock">Unlock</button>
+  <button id="forgot" class="soft">Forgot PIN</button>
+</section>
+
+<section id="setup" hidden>
+  <h2>Set it up your way</h2>
+  <label>Your name<input id="name"></label>
+  <label>First day of your last period<input id="last" type="date"></label>
+  <label>Days between periods (cycle)<input id="cycle" type="number" min="15" max="60" value="28"></label>
+  <label>Days your period lasts<input id="len" type="number" min="1" max="12" value="5"></label>
+  <label>PIN (optional, 4 or more digits)<input id="pin" type="password" inputmode="numeric"></label>
+  <button id="save">Save</button>
+</section>
+
+<div id="app" hidden>
+  <section>
+    <h2>How do you feel today?</h2>
+    <div class="emo" id="feel"></div>
+    <p id="reply" aria-live="polite"></p>
+  </section>
+  <section>
+    <h2>Send a little love</h2>
+    <div class="emo" id="react"></div>
+  </section>
+  <section>
+    <h2>Us 💞</h2>
+    <label>Together since<input type="date" id="since"></label>
+    <p id="together"></p>
+    <p id="question"></p>
+    <button class="soft" id="ask">New question for us</button>
+  </section>
+  <section><h2 id="next"></h2><div id="detail"></div><button id="share">Share with my love 💜</button></section>
+  <section>
+    <div class="row"><button class="soft" id="prev" aria-label="Previous month">‹</button><h2 id="month"></h2><button class="soft" id="fwd" aria-label="Next month">›</button></div>
+    <div class="cal" id="cal"></div>
+    <small>Filled: period. Dashed: estimate. Tap a day to log it.</small>
+  </section>
+  <section id="log" hidden>
+    <h2 id="logDate"></h2>
+    <label><input type="checkbox" id="isPeriod"> Period day</label>
+    <label>Flow<select id="flow"><option value="">Not set</option><option>Light</option><option>Medium</option><option>Heavy</option></select></label>
+    <label>Cramps<select id="cramps"><option value="">Not set</option><option>None</option><option>Mild</option><option>Strong</option></select></label>
+    <label>Mood<select id="mood"><option value="">Not set</option><option>Happy</option><option>Calm</option><option>Tired</option><option>Low</option><option>Irritable</option></select></label>
+    <label>Notes<textarea id="notes" rows="3"></textarea></label>
+    <button id="saveDay">Save day</button>
+  </section>
+  <section>
+    <h2>Our pictures 😍</h2>
+    <button id="album">Open our shared album</button>
+    <button class="soft" id="albumEdit">Change link</button>
+    <p><small>Pictures below stay on this phone only.</small></p>
+    <div class="pics" id="pics"></div>
+    <label class="file">Add a picture<input type="file" id="photo" accept="image/*" hidden></label>
+    <p><small>Up to 6. Tap a picture to remove it.</small></p>
+  </section>
+  <section>
+    <h2>Our chat 💬</h2>
+    <button id="openChat">Open our chat</button>
+    <button class="soft" id="chat">WhatsApp instead</button>
+    <button class="soft" id="chatNum">Change number</button>
+    <button class="soft" id="signOut">Sign out</button>
+  </section>
+  <section>
+    <h2>Your data</h2>
+    <button class="soft" id="edit">Settings</button>
+    <button class="soft" id="export">Back up</button>
+    <label class="file">Restore<input type="file" id="import" accept=".json" hidden></label>
+    <button class="soft" id="wipe">Delete everything</button>
+    <p><small>Saved only in this browser. Dates shown are estimates, not medical advice or birth control.</small></p>
+  </section>
+</div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'be-data';
+let picking = false;
+let data = null, view = new Date(), picked = null;
+try { data = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+
+const iso = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const add = (day, n) => new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10);
+const gap = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
+const nice = day => new Date(day + 'T12:00').toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+
+function store() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); }
+  catch (e) { alert('Could not save. Check that you are not in private browsing.'); }
+}
+function show(id) {
+  ['gate', 'lock', 'setup', 'app'].forEach(x => $(x).hidden = x !== id);
+}
+function forecast() {
+  const days = Object.keys(data.days).filter(d => data.days[d].period).sort();
+  const starts = days.filter(d => !data.days[add(d, -1)]?.period);
+  const gaps = starts.slice(1).map((d, i) => gap(starts[i], d)).filter(g => g >= 15 && g <= 60).slice(-6);
+  const cycle = gaps.length ? Math.round(gaps.reduce((a, b) => a + b) / gaps.length) : data.cycle;
+  const last = starts.at(-1);
+  return { cycle, last, next: last && add(last, cycle) };
+}
+function render() {
+  drawUs();
+  $('pics').replaceChildren(...(data.photos || []).map((src, i) => {
+    const img = Object.assign(new Image(), { src, alt: 'Our picture ' + (i + 1) });
+    img.onclick = () => {
+      if (!confirm('Remove this picture?')) return;
+      data.photos.splice(i, 1); store(); render();
+    };
+    return img;
+  }));
+  const f = forecast(), today = iso(new Date());
+  $('hello').textContent = data.name ? `Hi ${data.name}, be gentle with yourself today.` : 'Your private space';
+  if (f.next) {
+    const n = gap(today, f.next);
+    $('next').textContent = n > 0 ? `Next period in about ${n} day(s)` : n === 0 ? 'Period expected today' : `Expected ${-n} day(s) ago`;
+    const cd = gap(f.last, today) + 1;
+    $('detail').textContent = `Around ${nice(f.next)}. Cycle used: ${f.cycle} days.` + (cd > 0 && cd <= f.cycle ? ` Today is day ${cd} of this cycle.` : '');
+  } else {
+    $('next').textContent = 'Log a period day to see an estimate';
+    $('detail').textContent = '';
+  }
+  const guess = new Set();
+  if (f.next) for (let k = 0; k < 4; k++) for (let i = 0; i < data.len; i++) guess.add(add(f.next, k * f.cycle + i));
+
+  const y = view.getFullYear(), m = view.getMonth();
+  $('month').textContent = view.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  $('cal').replaceChildren(...['S', 'M', 'T', 'W', 'T', 'F', 'S'].map(t => Object.assign(document.createElement('b'), { textContent: t })));
+  for (let i = 0; i < new Date(y, m, 1).getDay(); i++) $('cal').append(document.createElement('span'));
+  for (let n = 1; n <= new Date(y, m + 1, 0).getDate(); n++) {
+    const day = iso(new Date(y, m, n)), b = document.createElement('button');
+    b.textContent = n;
+    if (data.days[day]?.period) b.className = 'period';
+    else if (guess.has(day) && day >= today) b.className = 'guess';
+    if (day === today) b.classList.add('today');
+    const d = data.days[day];
+    if (d && (d.mood || d.flow || d.cramps || d.notes)) b.classList.add('dot');
+    b.setAttribute('aria-label', nice(day) + (d?.period ? ', period day' : ''));
+    b.disabled = day > today;
+    b.onclick = () => openDay(day);
+    $('cal').append(b);
+  }
+}
+function openDay(day) {
+  picked = day;
+  const d = data.days[day] || {};
+  $('log').hidden = false;
+  $('logDate').textContent = nice(day);
+  $('isPeriod').checked = !!d.period;
+  ['flow', 'cramps', 'mood', 'notes'].forEach(k => $(k).value = d[k] || '');
+  $('log').scrollIntoView({ behavior: 'smooth' });
+}
+$('saveDay').onclick = () => {
+  data.days[picked] = { ...data.days[picked], period: $('isPeriod').checked };
+  ['flow', 'cramps', 'mood', 'notes'].forEach(k => data.days[picked][k] = $(k).value);
+  store(); render(); $('log').hidden = true;
+};
+$('save').onclick = () => {
+  const cycle = Number($('cycle').value), len = Number($('len').value), pin = $('pin').value, last = $('last').value;
+  if (cycle < 15 || cycle > 60 || len < 1 || len > 12) return alert('Check the cycle and period length.');
+  if (pin && !/^\d{4,}$/.test(pin)) return alert('Use at least 4 digits for the PIN.');
+  if (last > iso(new Date())) return alert('The last period date cannot be in the future.');
+  const first = !data;
+  data = { ...(data || { days: {} }), name: $('name').value.trim(), cycle, len, pin };
+  if (first && last) for (let i = 0; i < len; i++) {
+    if (add(last, i) <= iso(new Date())) data.days[add(last, i)] = { period: true };
+  }
+  store(); show('app'); render();
+};
+$('edit').onclick = () => {
+  ['name', 'cycle', 'len', 'pin'].forEach(k => $(k).value = data[k]);
+  $('last').closest('label').hidden = true;
+  show('setup');
+};
+$('unlock').onclick = () => {
+  if ($('pinIn').value !== data.pin) return alert('Wrong PIN');
+  $('pinIn').value = ''; show('app'); render();
+};
+function wipe() {
+  if (!confirm('Delete all your records? This cannot be undone.')) return;
+  localStorage.removeItem(KEY); location.reload();
+}
+$('wipe').onclick = $('forgot').onclick = wipe;
+$('prev').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); render(); };
+$('fwd').onclick = () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); render(); };
+$('export').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' }));
+  a.download = 'be-backup-' + iso(new Date()) + '.json';
+  a.click();
+};
+$('import').onchange = async e => {
+  try {
+    const copy = JSON.parse(await e.target.files[0].text());
+    if (!copy.days || !copy.cycle || !copy.len) throw new Error();
+    if (!confirm('Replace everything on this phone with this backup?')) return;
+    data = copy; store(); render();
+  } catch (err) { alert('That is not a B&E backup file.'); }
+};
+// Lock again when she leaves the app
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && data?.pin && !picking && $('gate').hidden) { $('log').hidden = true; show('lock'); }
+});
+
+$('photo').onclick = $('import').onclick = () => { picking = true; };
+window.addEventListener('focus', () => setTimeout(() => { picking = false; }, 1000));
+$('album').onclick = () => {
+  if (data.album) return window.open(data.album, '_blank', 'noopener');
+  const link = (prompt('Paste our shared album link') || '').trim();
+  if (!link) return;
+  if (!/^https:\/\/(photos\.app\.goo\.gl|photos\.google\.com)\//.test(link)) return alert('That is not a Google Photos link.');
+  data.album = link; store(); alert('Saved. Tap the button again to open it.');
+};
+$('share').onclick = () => {
+  const f = forecast(), today = data.days[iso(new Date())] || {};
+  const text = [
+    'My B&E update 💜',
+    f.next ? `Next period expected around ${nice(f.next)}` : 'No estimate yet',
+    today.period ? 'I am on my period today' : '',
+    today.flow ? `Flow: ${today.flow}` : '',
+    today.cramps ? `Cramps: ${today.cramps}` : '',
+    today.mood ? `Mood: ${today.mood}` : ''
+  ].filter(Boolean).join('\n');
+  if (!confirm('Send this?\n\n' + text)) return;
+  picking = true;
+  if (navigator.share) navigator.share({ text }).catch(() => {});
+  else window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+};
+function askNumber() {
+  let n = (prompt('My love’s WhatsApp number, e.g. 0712345678') || '').replace(/\D/g, '');
+  if (!n) return;
+  if (n.startsWith('0')) n = '254' + n.slice(1);
+  if (n.length < 10) return alert('That number looks too short.');
+  data.partner = n; store(); alert('Saved. Tap Chat with my love.');
+}
+$('chatNum').onclick = askNumber;
+$('chat').onclick = () => data.partner ? window.open('https://wa.me/' + data.partner, '_blank', 'noopener') : askNumber();
+const feelings = [
+  ['Happy', '🥰', 'Your happiness looks good on you.'],
+  ['Calm', '😌', 'Enjoy the peace, you deserve it.'],
+  ['Tired', '😴', 'Rest is allowed. Take it slow.'],
+  ['Low', '🥺', 'You are not alone. Reach out to your love.'],
+  ['Irritable', '😤', 'Take a breath. Your feelings count.']
+];
+const reactions = [['🤗', 'Sending you a big hug'], ['😘', 'Sending you a kiss'], ['❤️', 'I love you'], ['🥹', 'I miss you'], ['🍫', 'I could really use a treat'], ['📞', 'Call me when you can']];
+const questions = ['What made you fall for me?', 'What is your favourite memory of us?', 'Where should our next date be?', 'Which song reminds you of us?', 'How can I support you this week?', 'What are you grateful for today?'];
+let q = 0;
+function send(text) {
+  if (!confirm('Send this?\n\n' + text)) return;
+  picking = true;
+  if (navigator.share) navigator.share({ text }).catch(() => {});
+  else window.open('https://wa.me/' + (data.partner || '') + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+}
+function emoji(box, icon, label, action) {
+  const b = document.createElement('button');
+  b.append(icon, Object.assign(document.createElement('small'), { textContent: label }));
+  b.onclick = () => action(b);
+  $(box).append(b);
+  return b;
+}
+function drawUs() {
+  const today = iso(new Date());
+  $('feel').replaceChildren();
+  feelings.forEach(([name, icon, reply]) => {
+    const b = emoji('feel', icon, name, () => {
+      data.days[today] = { ...data.days[today], mood: name };
+      store(); render(); $('reply').textContent = reply;
+    });
+    b.setAttribute('aria-pressed', data.days[today]?.mood === name);
+  });
+  if (!$('react').children.length) reactions.forEach(([icon, text]) => emoji('react', icon, '', () => send(`${text} ${icon}`)));
+  $('since').value = data.since || '';
+  const days = data.since ? gap(data.since, today) : -1;
+  $('together').textContent = days >= 0 ? `${days} days of us 💜` : '';
+}
+$('since').onchange = () => { data.since = $('since').value; store(); render(); };
+$('ask').onclick = () => { $('question').textContent = '💭 ' + questions[q++ % questions.length]; };
+$('photo').onchange = async e => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  if ((data.photos || []).length >= 6) return alert('Remove a picture first.');
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 600 / Math.max(bmp.width, bmp.height));
+    const c = Object.assign(document.createElement('canvas'), { width: bmp.width * scale, height: bmp.height * scale });
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    data.photos = [...(data.photos || []), c.toDataURL('image/jpeg', 0.7)];
+    store(); render();
+  } catch (err) { alert('That picture could not be added. Try a JPG or PNG.'); }
+};
+function start() {
+  if (!data) show('setup');
+  else if (data.pin) show('lock');
+  else { show('app'); render(); }
+}
+// Sign-in and startup are handled in couple.js
+// Change these words to your own
+const words = {
+  her: ['You are my favourite part of every day.', 'Rest, my love. You do not have to be strong all the time.', 'I would choose you again, every single time.', 'Your smile is still my best view.', 'Whatever today brings, you have me.'],
+  him: ['Thank you for caring for me the way you do.', 'You make ordinary days feel special.', 'My heart is at home with you.', 'I am proud of you, today and always.', 'I am lucky that it is you.']
+};
+const fonts = ['Dancing Script', 'Great Vibes', 'Parisienne', 'Sacramento'];
+let turn = new Date().getDate();
+const sayLove = () => { const list = words[$('who').value]; $('love').style.fontFamily = `'${fonts[turn % fonts.length]}', cursive`;
+  $('love').textContent = list[turn++ % list.length] + ' 💕';
+};
+try { $('who').value = localStorage.getItem('be-who') || 'her'; } catch (e) {}
+$('who').onchange = () => { try { localStorage.setItem('be-who', $('who').value); } catch (e) {} sayLove(); };
+sayLove();
+setInterval(sayLove, 10000);
+[['codeIn', 'enter'], ['pinIn', 'unlock']].forEach(([field, btn]) => $(field).addEventListener('keydown', e => { if (e.key === 'Enter') $(btn).click(); }));
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+let installer;
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !standalone) $('install').hidden = false;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; $('install').hidden = false; });
+window.addEventListener('appinstalled', () => { $('install').hidden = true; });
+$('install').onclick = () => {
+  if (installer) { installer.prompt(); installer = null; $('install').hidden = true; }
+  else alert('To install B&E: tap the Share button in Safari, then “Add to Home Screen”.');
+};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="couple.js"></script>
+</body>
+</html>

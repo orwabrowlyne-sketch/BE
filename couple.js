@@ -1,5 +1,5 @@
 // B&E: sign-in, her/his roles, cycle sync and private chat (Supabase). Setup: chat-setup.sql
-const SUPABASE_URL = 'rdsfamxtyqmmecpdvqfx';
+const SUPABASE_URL = 'https://rdsfamxtyqmmecpdvqfx.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_Ua7eypG6itzxxAovTAqYkw_u7NagY18'; // the anon/public key only, never service_role
 
 (() => {
